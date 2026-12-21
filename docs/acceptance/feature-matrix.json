@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-09",
+  "repoHeadAtInventory": "9b02d6598ea503688280a73728988bbf7e8d6f8c",
+  "statement": "This file is an implementation inventory plus observed evidence. It is not a pass for the platform. Live Semrush numbers are recorded only where a separate evidence worker supplied them. Nothing in this change was retested in production.",
+  "proofKinds": ["automated", "browser-pending", "mock-only", "unsupported-live-engine", "blocked-config", "not-tested"],
+  "fixesInThisChange": [
+    "AEO-01: Gemini LLM Responses omit web_search_country_iso_code. ChatGPT, Claude, and Perplexity still send the project country where that engine's schema allows it. A live engine failure is stored on that engine. Grok has no DataForSEO LLM Responses endpoint and is stored as not checked, not as a simulated mention, when DataForSEO mode is live.",
+    "KW ideas: keyword_ideas uses phrase-match (closely_variants true) and order_by relevance,desc. The ideas and lookup forms reopen the keywords, limit, and market stored on the cached task.",
+    "Ranks: organic URLs that are Google /goto, /url, or /aclk redirects are unwrapped before domain matching. A missing rank on a completed check is labeled Not in top 100. The success line no longer says mock checks record $0 after a live run. The timestamp shows the viewer's local time and UTC."
+  ],
+  "nextBatch": [
+    "CMP-04 / RPT-02: Competitors page shows the latest saved keyword-gap run even when its competitor is no longer the checked competitor. Report uses the current-domain intersection cache.",
+    "CMP-05 / RPT-01: Traffic page reopens any cache row that includes the primary domain, including a removed compare domain. Report rejects that row and says Not run.",
+    "CNT-01: Saved apple-pie briefs stay on the cattle project and open as the current brief.",
+    "Prospects: backlink row-limit input resets to 25 while the shown query used 10. Per-panel this-run cost can repeat a shared figure. Domain typed on Prospects is not carried into Traffic or Backlinks. Six history points under a 12-month heading.",
+    "AUD-02, AUD-03, AUD-07, AEO-READY schema_faq versus faq_without_schema.",
+    "Position-tracking retest after this change. BMP 25-keyword Semrush campaign is not this change."
+  ],
+  "rows": [
+    {"id": "AEO-01", "status": "fix-in-this-change", "proof": "automated", "liveRetest": "required", "note": "Production run failed before any engine result: Invalid Field web_search_country_iso_code. Semrush AI toolkit is not in the connected connector."},
+    {"id": "AEO-CHATGPT", "status": "not-tested-live", "proof": "not-tested", "note": "Adapter sends web_search and the project ISO country. No production result yet."},
+    {"id": "AEO-PERPLEXITY", "status": "not-tested-live", "proof": "not-tested", "note": "Adapter sends the country field and omits web_search."},
+    {"id": "AEO-GEMINI", "status": "fix-in-this-change", "proof": "automated", "liveRetest": "required", "note": "Schema has no country field. The shared body was the invalid field."},
+    {"id": "AEO-CLAUDE", "status": "not-tested-live", "proof": "not-tested", "note": "Country is sent only when it is in Claude's published allow-list."},
+    {"id": "AEO-GROK", "status": "unsupported-live-engine", "proof": "automated", "note": "DataForSEO LLM Responses lists ChatGPT, Claude, Gemini, and Perplexity. Live checks store an explicit not-checked row."},
+    {"id": "AEO-GAIO", "status": "blocked-config", "proof": "not-tested", "note": "Read from a completed position-tracking AI Overview. Riverbend had no rank check with an AI Overview at the failed AEO run."},
+    {"id": "KW-ideas", "status": "fix-in-this-change", "proof": "automated", "liveRetest": "required", "note": "One seed grass fed beef, limit 15, returned volume-sorted broad ideas (285,319). Form reopened five project seeds."},
+    {"id": "KW-01-18", "status": "not-a-bug-to-rescale", "proof": "browser-pending", "note": "Volume is keyword_info.search_volume with include_clickstream_data false. Close variants can share a volume. Difficulty 0 is a returned zero; a blank is an absent field. Do not multiply toward Semrush."},
+    {"id": "PT-riverbend-3", "status": "fix-in-this-change", "proof": "automated", "liveRetest": "required", "note": "Three live desktop keywords stored with features but blank ranks, and the success line mentioned mock $0. Spend rose $0.06."},
+    {"id": "PT-01-BMP-25", "status": "blocked-provider-billing", "proof": "browser-pending", "note": "One weekly check on BMP returned DataForSEO HTTP 402 and stored no ranks. Spend did not change. HTTP 402 is the UI message only; it does not establish an account balance. Do not retry or buy credits from this change. Rank and AEO live retests stay blocked until the user resolves provider billing."},
+    {"id": "CMP-04", "status": "not-fixed", "proof": "not-tested", "note": "Next batch. Saved gap run is not matched to the competitor currently checked."},
+    {"id": "CMP-05", "status": "not-fixed", "proof": "not-tested", "note": "Next batch. Traffic cache that includes a non-saved domain is shown as the current result."},
+    {"id": "RPT-01", "status": "not-fixed", "proof": "not-tested", "note": "Next batch. Report traffic loader rejects that same cache and says Not run."},
+    {"id": "CNT-01", "status": "not-fixed", "proof": "not-tested", "note": "Next batch. Off-niche briefs are kept and should be labeled, not deleted."},
+    {"id": "PR-domain-history", "status": "not-fixed", "proof": "browser-pending", "note": "Six stored months under a 12-month heading. Not treated as a data bug."},
+    {"id": "PR-backlinks-limit", "status": "not-fixed", "proof": "browser-pending", "note": "Form resets to 25 while the shown query used 10."},
+    {"id": "PR-cost-badges", "status": "not-fixed", "proof": "not-tested", "note": "Per-panel this-run cost versus the Prospects ledger needs a grouping pass."},
+    {"id": "PR-nav-domain", "status": "not-fixed", "proof": "browser-pending", "note": "Domain typed on Prospects is not carried to Traffic or Backlinks."},
+    {"id": "BL-02", "status": "label-only", "proof": "not-tested", "note": "313 referring domains versus 268 root domains is subdomain versus root. Clarify the label; do not treat the gap as a defect by itself."},
+    {"id": "TRF-01", "status": "blocked-config", "proof": "blocked-config", "note": "Semrush traffic_overview returned no_subscription. That is not a platform pass."}
+  ]
+}

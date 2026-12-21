@@ -1,0 +1,108 @@
+{
+  "name": "SEO platform weekly Search Console sync",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEO platform weekly Search Console sync\n\nImport this workflow, then replace `https://seo-platform.example` and `REPLACE_WITH_SCHEDULE_SECRET` on the HTTP node. Do not activate it until that secret is set.\n\nThe Code node emits 80 pages of `limit: 1` (one connected project per request). Projects without a saved property or Google token are skipped. A sync that is already loading is left alone.\n\nThis file is the workflow definition only. It is not imported into n8n by the app.\n\nThe trigger hour is the n8n instance timezone. 07:00 America/New_York is 12:00 UTC in November. Set the HTTP timeout to at least 5 minutes. The route maxDuration is 300 seconds.",
+        "height": 320,
+        "width": 440
+      },
+      "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b0001",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -320]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b0002",
+      "name": "Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = 80;\nreturn Array.from({ length: pages }, (_, offset) => ({ json: { offset, limit: 1 } }));"
+      },
+      "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b0003",
+      "name": "Project pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seo-platform.example/api/schedule/gsc-sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SCHEDULE_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ offset: $json.offset, limit: 1 }) }}",
+        "options": {
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b0004",
+      "name": "Sync Search Console",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 0]
+    }
+  ],
+  "connections": {
+    "Monday": {
+      "main": [
+        [
+          {
+            "node": "Project pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project pages": {
+      "main": [
+        [
+          {
+            "node": "Sync Search Console",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

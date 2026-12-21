@@ -1,0 +1,80 @@
+{
+  "name": "SEO platform daily alerts",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEO platform daily alerts\n\nImport this workflow, then replace `https://seo-platform.example` and `REPLACE_WITH_SCHEDULE_SECRET`.\n\nThe route reads stored ranks, audits, and traffic. It does not call DataForSEO.\n\nEmail and Slack stay off unless ALERT_EMAIL_ENABLED or ALERT_SLACK_ENABLED is 1 and ALERT_DELIVERY_SEND is 1. Leave those unset. This workflow does not send mail or Slack.",
+        "height": 280,
+        "width": 420
+      },
+      "id": "a1b2c3d4-e5f6-4789-a012-3456789abc01",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -280]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-e5f6-4789-a012-3456789abc02",
+      "name": "Daily",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seo-platform.example/api/schedule/alerts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SCHEDULE_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a1b2c3d4-e5f6-4789-a012-3456789abc03",
+      "name": "Check alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 0]
+    }
+  ],
+  "connections": {
+    "Daily": {
+      "main": [
+        [
+          {
+            "node": "Check alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

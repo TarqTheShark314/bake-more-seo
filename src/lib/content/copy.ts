@@ -1,0 +1,13 @@
+export const PROSPECTS_REFUSAL = "Content briefs are not available on the Prospects project.";
+export const PROJECT_NOT_FOUND = "Project not found.";
+export const SERP_STALE_NOTE = "Showing a cached SERP because the latest fetch failed.";
+export const SERP_BUDGET_NOTE = "Showing a cached SERP because this run was over the project budget.";
+export const KEYWORD_ERROR = "Enter a keyword between 2 and 80 characters.";
+export const MARKET_ERROR = "Choose a market.";
+export const BRIEF_NOT_FOUND = "Brief not found.";
+export const DRAFT_EMPTY = "Paste a draft.";
+export const DRAFT_TOO_LONG = "Draft is too long.";
+export const TITLE_TOO_LONG = "Title is too long.";
+export const META_TOO_LONG = "Meta description is too long.";
+export const INCOMPLETE_NOTE = "This brief is incomplete. Targets and outline may be the skeleton.";
+export const EMPTY_BRIEFS = "A brief appears here after Generate.";

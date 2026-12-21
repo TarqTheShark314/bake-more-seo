@@ -1,0 +1,13 @@
+{
+  "name": "Bake More SEO",
+  "short_name": "Bake More SEO",
+  "description": "Bake More SEO for the Bake More Pies agency: projects, research, audits, and spend.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f7",
+  "theme_color": "#078dd5",
+  "icons": [
+    { "src": "/brand/bmp-mark-color-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/brand/bmp-mark-color-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

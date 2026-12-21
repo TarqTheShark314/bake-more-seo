@@ -1,0 +1,182 @@
+{
+  "name": "SEO platform weekly rank checks",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEO platform weekly ranks\n\nImport this workflow, then replace `https://seo-platform.example` and `REPLACE_WITH_SCHEDULE_SECRET` on the HTTP node.\n\nThe Code node emits 80 pages of `limit: 1` (one project per request). Projects with no tracked keywords are skipped. A check newer than 7 days is skipped. This trigger hour is the n8n instance timezone. 06:00 America/New_York is 11:00 UTC in November.\n\nA pass keeps up to 9 keywords in flight. A new keyword starts only when 80 seconds of the 200 second budget remain (40 seconds observed plus 40 seconds to resolve google.com/goto). A call already in flight is not aborted at 80 seconds; it may use the slack before the 300 second function limit. If the platform does abort it, the spend log flags the row as waste and that keyword is not bought again. One wave of 9 per pass covers 108 keywords across 12 passes, which is the 100 keyword cap. Two waves fit when calls return inside 80 seconds (18 per pass). 25 keywords need at most 3 passes. If the function stops early it answers HTTP 202 with `done: false` and the same `batch.offset`. HTTP 202 is success, so the response body reaches the next node. That node reads every item, not only the first, and sends each unfinished project back with its own offset until that project's `done` is true, or until 12 passes. An unfinished check is resumed only during the same week. The next week starts a new check. A running check is left alone for its budget, measured from the original start time. That start time is not moved.\n\nDo not send `force`. It is refused while `DATAFORSEO_MODE=live`.\n\nKeep `DATAFORSEO_MODE=mock` until a live SERP pull is intentional. Mock checks record $0 and do not call DataForSEO.\n\nSet the HTTP timeout to at least 5 minutes. The route maxDuration is 300 seconds. One request shares a 200 second budget across the projects in that request.",
+        "height": 380,
+        "width": 460
+      },
+      "id": "9e6d2b1f-2a5c-4d2b-8b22-1c2f7d1b0001",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -380]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "9e6d2b1f-2a5c-4d2b-8b22-1c2f7d1b0002",
+      "name": "Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = 80;\nreturn Array.from({ length: pages }, (_, offset) => ({ json: { offset, limit: 1, attempt: 1 } }));"
+      },
+      "id": "9e6d2b1f-2a5c-4d2b-8b22-1c2f7d1b0003",
+      "name": "Project pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seo-platform.example/api/schedule/ranks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SCHEDULE_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ offset: $json.offset, limit: $json.limit ?? 1, attempt: $json.attempt ?? 1 }) }}",
+        "options": {
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "9e6d2b1f-2a5c-4d2b-8b22-1c2f7d1b0004",
+      "name": "Run rank checks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((entry) => {\n  const raw = entry.json || {};\n  const item = raw.body && typeof raw.body === 'object' && Object.prototype.hasOwnProperty.call(raw.body, 'done') ? raw.body : raw;\n  const attempt = Number(item.attempt ?? raw.attempt ?? 1);\n  const offset = item.batch && Number.isInteger(item.batch.offset) ? item.batch.offset : (Number.isInteger(item.offset) ? item.offset : 0);\n  const retry = item.done === false && attempt < 12;\n  return { json: { retry, done: item.done !== false, offset, limit: 1, attempt: attempt + 1 } };\n});"
+      },
+      "id": "9e6d2b1f-2a5c-4d2b-8b22-1c2f7d1b0005",
+      "name": "Same offset if keywords remain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "retry-same-offset",
+              "leftValue": "={{ $json.retry }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "9e6d2b1f-2a5c-4d2b-8b22-1c2f7d1b0006",
+      "name": "Keywords left",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1040, 0]
+    }
+  ],
+  "connections": {
+    "Monday": {
+      "main": [
+        [
+          {
+            "node": "Project pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project pages": {
+      "main": [
+        [
+          {
+            "node": "Run rank checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run rank checks": {
+      "main": [
+        [
+          {
+            "node": "Same offset if keywords remain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Same offset if keywords remain": {
+      "main": [
+        [
+          {
+            "node": "Keywords left",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keywords left": {
+      "main": [
+        [
+          {
+            "node": "Run rank checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

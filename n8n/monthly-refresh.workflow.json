@@ -1,0 +1,295 @@
+{
+  "name": "SEO platform monthly refresh",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEO platform monthly refresh\n\nImport this workflow, then replace `https://seo-platform.example` and `REPLACE_WITH_SCHEDULE_SECRET` on every HTTP node.\n\nThe Code node emits 80 pages of `limit: 1` (one project per request). Empty pages are no-ops. Raise the count if the portfolio grows past 80.\n\nDo not send `force`. A warm cache costs $0. Each project budget stops a second cold pull in the same month.\n\nKeep `DATAFORSEO_MODE=mock` and `AUDIT_MODE=mock` until live credentials are ready. Audits of `*.example` domains stay on local fixtures unless `AUDIT_MODE=live`.\n\nSet the research HTTP timeout to at least 5 minutes. A cold project runs about 40 Labs tasks one after another. Set the audit HTTP timeout to 360 seconds. The route stops at 300 seconds, saves a partial crawl about 90 seconds before that, and must stay serial: limit 1 and batch size 1. Parallel live audits on one instance both hit the platform kill. The last 20 seconds are reserved so the handler can return JSON. Scoring waits when it would miss that window. Audit needs another pass calls Run audits again while needsAnotherPass is true, still one project at a time, and stops after the server pass cap.\n\nIf Run audits times out or returns 5xx, Probe partial audit reads the same project and does not crawl. Partial still needs a pass calls Run audits again only when that probe reports needsAnotherPass. A running or failed latest run does not loop. The pass cap stays 20.",
+        "height": 520,
+        "width": 420
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0001",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -380]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "monthsInterval": 1,
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0002",
+      "name": "Monthly",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = 80;\nreturn Array.from({ length: pages }, (_, offset) => ({ json: { offset, limit: 1 } }));"
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0003",
+      "name": "Project pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seo-platform.example/api/schedule/research",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SCHEDULE_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ offset: $json.offset, limit: 1 }) }}",
+        "options": {
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0004",
+      "name": "Refresh research",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seo-platform.example/api/schedule/audits",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SCHEDULE_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ offset: $('Project pages').item.json.offset, limit: 1 }) }}",
+        "options": {
+          "timeout": 360000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0005",
+      "name": "Run audits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, 0],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seo-platform.example/api/schedule/audits",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SCHEDULE_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ offset: $('Project pages').item.json.offset, limit: 1, probe: true }) }}",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0008",
+      "name": "Probe partial audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a000a",
+              "leftValue": "={{ $json.needsAnotherPass }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0009",
+      "name": "Partial still needs a pass",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1300, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0007",
+              "leftValue": "={{ $json.needsAnotherPass }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "8d5c1a0e-1f4b-4c1a-9a11-0b1e6c0a0006",
+      "name": "Audit needs another pass",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1040, 0]
+    }
+  ],
+  "connections": {
+    "Monthly": {
+      "main": [
+        [
+          {
+            "node": "Project pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project pages": {
+      "main": [
+        [
+          {
+            "node": "Refresh research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh research": {
+      "main": [
+        [
+          {
+            "node": "Run audits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run audits": {
+      "main": [
+        [
+          {
+            "node": "Audit needs another pass",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Probe partial audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe partial audit": {
+      "main": [
+        [
+          {
+            "node": "Partial still needs a pass",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Partial still needs a pass": {
+      "main": [
+        [
+          {
+            "node": "Run audits",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Audit needs another pass": {
+      "main": [
+        [
+          {
+            "node": "Run audits",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  }
+}

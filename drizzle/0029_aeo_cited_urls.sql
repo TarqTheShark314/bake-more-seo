@@ -1,0 +1,1 @@
+ALTER TABLE "aeo_results" ADD COLUMN "cited_urls" jsonb DEFAULT '[]'::jsonb NOT NULL;

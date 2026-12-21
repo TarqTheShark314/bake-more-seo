@@ -1,0 +1,9 @@
+User-Agent: *
+Disallow: /share
+Disallow: /projects
+Disallow: /prospects
+Disallow: /reports
+Disallow: /spend
+Disallow: /alerts
+Disallow: /auth
+Disallow: /api

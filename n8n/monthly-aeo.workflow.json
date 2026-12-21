@@ -1,0 +1,108 @@
+{
+  "name": "SEO platform monthly AEO checks",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SEO platform monthly AEO\n\nImport this workflow, then replace `https://seo-platform.example` and `REPLACE_WITH_SCHEDULE_SECRET` on the HTTP node.\n\nThe Code node emits 80 pages of `limit: 1`. A check newer than 30 days is skipped. Projects with no active prompts are skipped.\n\nDo not send force. It is refused while DATAFORSEO_MODE=live.\n\nKeep DATAFORSEO_MODE=mock until a live LLM pull is intentional. Mock checks record $0 and do not call DataForSEO.",
+        "height": 320,
+        "width": 420
+      },
+      "id": "c4e0a501-4a01-4ae0-8ae0-000000000001",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -320]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "monthsInterval": 1,
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "c4e0a501-4a01-4ae0-8ae0-000000000002",
+      "name": "Monthly",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = 80;\nreturn Array.from({ length: pages }, (_, offset) => ({ json: { offset, limit: 1 } }));"
+      },
+      "id": "c4e0a501-4a01-4ae0-8ae0-000000000003",
+      "name": "Project pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://seo-platform.example/api/schedule/aeo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_SCHEDULE_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ offset: $json.offset, limit: 1 }) }}",
+        "options": {
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "c4e0a501-4a01-4ae0-8ae0-000000000004",
+      "name": "Run AEO checks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 0]
+    }
+  ],
+  "connections": {
+    "Monthly": {
+      "main": [
+        [
+          {
+            "node": "Project pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project pages": {
+      "main": [
+        [
+          {
+            "node": "Run AEO checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
